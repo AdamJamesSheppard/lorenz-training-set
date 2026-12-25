@@ -1,0 +1,192 @@
+\documentclass[11pt,a4paper]{article}
+% Standalone source: compile twice with pdflatex.
+% Standard Computer Modern Type 1 maps also work in minimal TeX installations.
+\ifdefined\pdfmapfile
+\pdfmapfile{=cm.map}
+\pdfmapfile{+cmextra.map}
+\pdfmapfile{+latxfont.map}
+\pdfmapfile{+symbols.map}
+\fi
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,array}
+\usepackage[a4paper,top=24mm,bottom=25mm,left=25mm,right=25mm,headheight=15pt]{geometry}
+\usepackage{microtype,xcolor,fancyhdr,titlesec,enumitem,tikz,pgfplots}
+\usetikzlibrary{arrows.meta,positioning,calc,patterns,decorations.pathreplacing}
+\pgfplotsset{compat=1.18,every axis/.append style={font=\small,
+  tick label style={font=\footnotesize},label style={font=\small},
+  axis line style={black!60}, grid=major, grid style={black!10},
+  legend style={font=\small,draw=none},width=.86\linewidth,height=5.8cm}}
+\definecolor{ink}{HTML}{172C43}
+\definecolor{teal}{HTML}{137A80}
+\definecolor{ochre}{HTML}{B36C35}
+\definecolor{muted}{HTML}{536273}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,breaklinks=true]{hyperref}
+\usepackage{url}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt plus 1pt}
+\setlength{\textfloatsep}{11pt}
+\setlength{\intextsep}{11pt}
+\setlist[itemize]{leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=*,itemsep=3pt,topsep=3pt}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.75em}{}
+\titleformat{\subsection}{\large\bfseries\color{teal}}{\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{16pt plus 2pt}{6pt}
+\titlespacing*{\subsection}{0pt}{12pt plus 1pt}{4pt}
+\newtheorem{proposition}{Proposition}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Worked example}[section]
+\newtheorem{definition}{Definition}[section]
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\trans}{^{\mathsf T}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\note}[2]{%
+  \par\smallskip\noindent\textcolor{teal}{\rule{\linewidth}{0.8pt}}%
+  \par\textbf{\color{ink}#1.}\ #2\par\noindent\textcolor{teal}{\rule{\linewidth}{0.5pt}}\par\smallskip}
+\raggedbottom
+\emergencystretch=2em
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}\textsc{Mathematical study notes}}
+\fancyhead[R]{\small\color{muted}\shorttitle}
+\fancyfoot[L]{\small\color{muted} Repository companion}
+\fancyfoot[R]{\small\color{muted}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\newcommand{\shorttitle}{Lorenz density evolution}
+\hypersetup{pdftitle={The classical density evolution operator},pdfauthor={Adam James Sheppard}}
+
+\begin{document}
+\thispagestyle{empty}
+\vspace*{10mm}
+{\color{teal}\rule{\linewidth}{2.2pt}}\par
+\vspace{8mm}
+{\large\textsc{\color{muted} Mathematical study notes}}\par
+\vspace{12mm}
+{\fontsize{31}{37}\selectfont\bfseries\color{ink} The classical density evolution operator\par}
+\vspace{4mm}
+{\Large\color{muted} The forward generator, conservative DG methods and sequential Bayesian inference\par}
+\vspace{12mm}
+{\large Adam James Sheppard\par}
+{\small Repository companion \quad / \quad December 2026\par}
+\vspace{12mm}
+\begin{center}
+\color{ink}\Large
+\[
+p_{k+1}^-=P_{t_{k+1},t_k}p_k^+,\qquad p_{k+1}^+\propto\ell_{k+1}p_{k+1}^-.
+\]
+\end{center}
+\vspace{5mm}
+\noindent\textbf{\color{teal}Scope.} An introductory mathematical companion to the established research record. The current direction is direct classical solution of the density equation; this note adds no new qualification result and changes no neural-operator training code.
+\vfill
+{\small\color{muted}\textbf{Repository}\par
+\href{https://github.com/AdamJamesSheppard/lorenz-training-set}{\texttt{GitHub repository}}\par
+\vspace{2mm}
+This introductory monograph is an educational companion to the code and research record. Analytic examples and previously reported numerical observations are identified separately. No new scientific qualification is implied.}
+\par\vspace{5mm}{\color{teal}\rule{\linewidth}{0.8pt}}
+\clearpage
+\tableofcontents
+\clearpage
+
+\section{From random trajectories to an evolving density}
+Let $X_t$ satisfy the It\^o stochastic differential equation
+\[
+ \dd X_t=b(X_t,t)\dd t+B(X_t,t)\dd W_t,
+\]
+where $W_t$ is standard Brownian motion and $a=BB\trans$. Assume sufficient regularity for existence of the process, integrability of the test quantities and a smooth density $p$. For a smooth compactly supported function $\varphi$, It\^o's formula gives
+\[
+\frac{\dd}{\dd t}\E[\varphi(X_t)]=
+\E\left[b\cdot\nabla\varphi+\tfrac12 a:\nabla^2\varphi\right].
+\]
+If the expectation is written as an integral against $p$ and integration by parts is justified, this identifies the forward equation
+\[
+\partial_t p=-\sum_i\partial_i(b_ip)+
+\tfrac12\sum_{i,j}\partial_i\partial_j(a_{ij}p).
+\]
+With constant $a$ define $D=a/2$, so the equation is $\partial_t p=-\nabla\cdot J$ with flux $J=bp-D\nabla p$. If $a$ depends on position, the diffusion contribution to the flux must instead differentiate $a_{ij}p$; neglecting that dependence changes the problem.
+
+On a bounded domain $\Omega$ with no-flux boundary $J\cdot n=0$, a sufficiently regular solution satisfies
+\[
+\frac{\dd}{\dd t}\int_\Omega p\,\dd x=-\int_{\partial\Omega}J\cdot n\,\dd S=0.
+\]
+The boundary models confinement, and truncating an unbounded physical domain can introduce bias. Positivity and conservation are essential for a probability density; a discretisation needs to address each separately.
+
+\section{The observation update}
+A forecast density $p_k^-$ is the conditional law immediately before an observation $y_k$. If $\ell_k(x)=p(y_k\mid X_k=x)$ is the likelihood, the posterior is
+\[
+ p_k^+(x)=\frac{\ell_k(x)p_k^-(x)}
+ {\int_\Omega\ell_k(s)p_k^-(s)\,\dd s}.
+\]
+The denominator must exist and be strictly positive. For a linear observation $y=Hx+\varepsilon$ with Gaussian noise of positive-definite covariance $R$, $\ell(x)\propto\exp[-(y-Hx)\trans R^{-1}(y-Hx)/2]$. The posterior need not be Gaussian; for nonlinear dynamics a density can gradually acquire multiple modes even from a unimodal initial condition.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xlabel={$x$},ylabel={Relative density / likelihood},xmin=-4,xmax=4,ymin=0,legend style={at={(.01,.99)},anchor=north west}]
+\addplot[teal,thick,domain=-4:4,samples=120]{.5*exp(-(x+1.6)^2/.8)+.5*exp(-(x-1.6)^2/.8)};\addlegendentry{Forecast (scaled)}
+\addplot[ochre,dashed,thick,domain=-4:4,samples=120]{exp(-(x-1.2)^2/1.7)};\addlegendentry{Likelihood (scaled)}
+\addplot[ink,thick,domain=-4:4,samples=120]{(.5*exp(-(x+1.6)^2/.8)+.5*exp(-(x-1.6)^2/.8))*exp(-(x-1.2)^2/1.7)};\addlegendentry{Product before normalisation}
+\end{axis}
+\end{tikzpicture}
+\caption{Analytic illustration of the likelihood reweighting a bimodal forecast. The curves are intentionally shown on a relative scale, before normalisation.}
+\end{figure}
+
+\section{The evolution operator and the Lorenz drift}
+For Lorenz-63 take $b(x,y,z)=(\sigma(y-x),x(\rho-z)-y,xy-\beta z)\trans$. Its divergence is the negative constant $-(\sigma+1+\beta)$. The stochastic density equation additionally contains diffusion; deterministic volume contraction of the drift alone does not imply that a density numerically concentrates into a delta function.
+
+Let $P_{t,s}$ denote the operator mapping a law at time $s$ into a law at $t$ for a specified well-posed Markov process with fixed boundary conditions. It is linear before assimilation and satisfies the composition identity $P_{t,s}P_{s,r}=P_{t,r}$. For autonomous coefficients it can be described by a time-homogeneous semigroup. Observations enter through a nonlinear normalisation operation; forecast and analysis are mathematically distinct.
+
+For a discretisation $M\dot c=Kc$ with time-independent invertible mass matrix, direct propagation is $c(t+h)=\exp(hM^{-1}K)c(t)$. An exponential action can be computed without forming a dense matrix \cite{exp}. It exactly propagates the spatially discrete linear equation in exact arithmetic; it does not remove spatial discretisation error or guarantee that an arbitrary DG matrix preserves positivity.
+
+\section{A discontinuous Galerkin approximation}
+DG uses independent polynomial pieces in cells. Across interior faces a conservative numerical flux transfers probability from one cell to its neighbour. In a weak form, the advective part includes an upwind flux; the diffusion part may use a symmetric interior penalty formulation with consistency terms and a sufficiently large penalty. The implementation documented by this repository uses an upwind/SIPG design and an implicit theta step. These choices differ from the particular semi-implicit Lax--Friedrichs/NIPG configuration studied by Liu et al.\ \cite{liu}; the citation therefore motivates the positivity mechanism, rather than proving the identical method.
+
+The time step for the assembled equation is
+\[
+(M-\theta hK)c^{n+1}=(M+(1-\theta)hK)c^n.
+\]
+Flux cancellation and the constant test function are the basis of a conservation proof, assuming the compatible boundary terms and exact or sufficiently consistent quadrature. A linear solve with imperfect tolerance can introduce numerical residuals; its mass and negativity need to be measured.
+
+\section{Positivity via constrained correction}
+For equal-volume cell averages $w_K$ with a prescribed nonnegative sum $m$, the Euclidean projection onto the simplex solves
+\[
+\min_{x_K\ge0}\tfrac12\sum_K(x_K-w_K)^2,\qquad\sum_Kx_K=m.
+\]
+The strictly convex objective and compact feasible set (for finite positive $m$) give a unique solution. KKT conditions imply $x_K=\max(0,w_K-\lambda)$, where $\lambda$ is chosen to satisfy the mass constraint. For $m=0$ the sole feasible vector is zero. Unequal cell volumes require the appropriate weighted constraint and norm.
+
+For a multilinear tensor-product cell ($Q_1$), nonnegative vertex values imply nonnegative values everywhere because the basis consists of nonnegative weights summing to one. For higher-degree tensor-product polynomials, nonnegative Bernstein coefficients are a sufficient condition under the corresponding basis. Neither the cell-average projection nor checks at a few quadrature points alone prove pointwise nonnegativity of a general high-order polynomial.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xlabel={Illustrative cell index},ylabel={Cell average},ybar,bar width=13pt,ymin=-.2,ymax=.8,xtick={1,2,3},enlarge x limits=.26,legend pos=north east]
+\addplot[fill=ochre!65,draw=ink] coordinates {(1,-.1)(2,.4)(3,.7)};\addlegendentry{Before projection}
+\addplot[fill=teal!70,draw=ink] coordinates {(1,0)(2,.35)(3,.65)};\addlegendentry{After projection}
+\end{axis}
+\end{tikzpicture}
+\caption{Exact three-cell equal-volume example. Both sums equal one; the projection sets $\lambda=0.05$ for the positive active entries.}
+\end{figure}
+
+\section{Validation as a mathematical and computational question}
+Useful classical comparisons include conservative fitted fluxes, DG with a documented limiter, and direct sparse exponential actions for an autonomous spatial generator. The choice must be conditional on the equation, dimension, physical diffusion, mesh resolution, boundary and required tolerance. Compare accuracy against manufactured or analytic references, refinement, mass drift, pointwise positivity, solve cost, and the conditioning of likelihood updates. Neural approximation is unnecessary to define the evolution operator and is not the route explored in this note.
+
+\section{Scope of the repository record}
+The controlling repository record is the existing qualification documentation and numerical-method specification. In that record gates G00--G03 have scoped passes and G04 remains open. This chapter makes no change to that status, produces no new data, performs no new assimilation or training and modifies no experimental configuration. The earlier classical-solver note and the existing monograph remain separate from this short introduction. The purpose is to explain the mathematics and the direct numerical route without asserting that any candidate has already outperformed the others.
+
+\clearpage
+\begin{thebibliography}{99}
+\bibitem{cc} J. S. Chang and G. Cooper (1970). A practical difference scheme for Fokker--Planck equations. \emph{Journal of Computational Physics}, 6, 1--16. \href{https://doi.org/10.1016/0021-9991(70)90001-X}{DOI: 10.1016/0021-9991(70)90001-X.}
+\bibitem{liu} C. Liu, J. Hu, W. T. Taitano and X. Zhang (2025). An optimization-based positivity-preserving limiter in semi-implicit discontinuous Galerkin schemes solving Fokker--Planck equations. \emph{Computers \& Mathematics with Applications}, 192, 54--71. \href{https://doi.org/10.1016/j.camwa.2025.05.008}{DOI: 10.1016/j.camwa.2025.05.008.}
+\bibitem{exp} SciPy documentation. \emph{Exponential action on a vector or matrix}. \url{https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.linalg.expm_multiply.html}.
+\bibitem{lorenz} E. N. Lorenz (1963). Deterministic nonperiodic flow. \emph{Journal of the Atmospheric Sciences}, 20, 130--141. \href{https://journals.ametsoc.org/view/journals/atsc/20/2/1520-0469_1963_020_0130_dnf_2_0_co_2.xml}{Original article.}
+\bibitem{scipy} SciPy documentation. \emph{solve\_ivp}: adaptive numerical initial-value solvers, including DOP853. \url{https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html}.
+\bibitem{kalman} R. E. Kalman (1960). A new approach to linear filtering and prediction problems. \emph{Journal of Basic Engineering}, 82, 35--45. \href{https://doi.org/10.1115/1.3662552}{DOI: 10.1115/1.3662552.}
+\bibitem{ss} S. S\"arkk\"a and L. Svensson (2023). \emph{Bayesian Filtering and Smoothing}, second edition. Cambridge University Press. \href{https://doi.org/10.1017/9781108917407}{DOI: 10.1017/9781108917407.}
+\end{thebibliography}
+\end{document}
