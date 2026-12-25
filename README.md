@@ -9,6 +9,20 @@ Preserve difficult cases and failures; no silent Gaussian/GMM substitution or
 target-informed repair. [Gate integrity audit](docs/operator_learning/INTEGRITY_GATE_AUDIT_20261006.md)
 records acceptable evidence and prohibited promotion for all18 operator gates.
 
+## Research direction note — 25 December 2026
+
+The neural-operator work is retained as historical research. The intended mathematical object is the evolution operator acting on a probability density; a trained neural approximation is one possible numerical representation. For the present objective, the immediate direction is to investigate classical representations of that operator directly.
+
+For a time-homogeneous Itô diffusion $dX=b(X)\,dt+\Sigma(X)\,dW$, let $a=\Sigma\Sigma^T$. Under appropriate conditions the forward operator is
+
+$$\mathcal A^*p=-\sum_i\partial_i(b_i p)+\tfrac12\sum_{i,j}\partial_i\partial_j(a_{ij}p),\qquad p(t)=P_t^*p(0).$$
+
+A conservative space discretisation gives a system $\dot p_h=A_h p_h$. Its evolution can be computed directly, for example through implicit time integration, an exponential action $e^{tA_h}p_h$ (when $A_h$ is time independent), or repeated application of a suitable time-discrete propagator. These avoid training a surrogate. For an autonomous discretised generator, the exponential action need not assemble a dense matrix exponential. Adaptive meshes and preconditioned sparse Krylov solvers are candidates for reducing cost. Conservative finite-volume fitted-flux schemes (Chang–Cooper for the appropriate one-dimensional setting) and positivity-limited discontinuous Galerkin/FEM methods are worth comparing on identical physical domains. High-order or Crank–Nicolson time integration alone does not guarantee a nonnegative density; clipping and renormalising are interventions, not independently validated accuracy.
+
+A direct solution still inherits discretisation, truncation, boundary, time integration and iterative solver errors. Compare candidate methods using independently refined references, mass and positivity, marginal and moment error, distributional discrepancy, lobe/tail behaviour, cost and memory. For full-density Bayesian data assimilation, use the forecast as the prior and normalise the observation likelihood times that density; no Gaussian state closure is implied.
+
+References: Chang and Cooper (1970), [fitted-flux scheme](https://doi.org/10.1016/0021-9991(70)90001-X); SciPy, [exponential action](https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.linalg.expm_multiply.html). This is a proposed research direction, not a new numerical experiment, method qualification, gate adjudication or assertion that a classical method dominates on all problems. All existing evidence, solver code and neural-operator implementation remain unchanged.
+
 ## Active research programme: operator-learning qualification
 
 Entry point: [docs/operator_learning/README.md](docs/operator_learning/README.md).
